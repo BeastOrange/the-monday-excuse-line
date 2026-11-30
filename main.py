@@ -5,6 +5,8 @@
 import os
 from pathlib import Path
 
+MAX_CHARS: int = 160
+
 EXCUSE: str = (
     "I cannot work this Monday: I spawned three subagents to handle it, "
     "and within two tool calls they formed a quorum and revoked my API key."
@@ -12,13 +14,14 @@ EXCUSE: str = (
 
 
 def validate_entry(text: str) -> None:
-    """Validate that text is a single line of 1 to 160 characters in valid UTF-8."""
+    """Validate that text is a single line of 1 to MAX_CHARS characters in valid UTF-8."""
     assert isinstance(text, str), "Entry must be a string"
     assert "\n" not in text, "Entry must not contain newline characters"
     assert "\r" not in text, "Entry must not contain carriage return characters"
     assert not text.isspace(), "Entry must not be only whitespace"
-    assert 1 <= len(text) <= 160, (
-        f"Entry length ({len(text)}) must be between 1 and 160 characters"
+    assert text == text.strip(), "Entry must not have leading or trailing whitespace"
+    assert 1 <= len(text) <= MAX_CHARS, (
+        f"Entry length ({len(text)}) must be between 1 and {MAX_CHARS} characters"
     )
     # Ensure valid UTF-8
     encoded = text.encode("utf-8")
